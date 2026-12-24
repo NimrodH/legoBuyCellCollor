@@ -451,7 +451,7 @@ class Session {
             return
         }
         let colorName = colorVector2Name(newElement.material.diffuseColor);
-        //console.log("colorName: " + colorName + "  " + dataLine.color);
+        console.log("colorName: " + colorName + "  " + dataLine.color);
         if (colorName !== dataLine.color) {
             isCorect = false;
             wrongItems.push("color");

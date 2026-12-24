@@ -641,7 +641,8 @@ class Messages {
                 currentSession.currAutoColor = "YES";
             }
         } else {///לא מחליפים
-            theMessage = "העסקה לא התבצעה. כעת ימשיכו 22 הצעדים הבאים"
+            theMessage = "העסקה לא התבצעה. כעת ימשיכו 22 הצעדים הבאים" + "\n" +
+            "לחץ המשך כדי להתחיל"
         }
         this.textField.text = theMessage;
         this.nextButton.isEnabled = true;
