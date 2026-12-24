@@ -484,38 +484,6 @@ async function loadModelData() {
     return modelData;
 }
 
-async function reBuild4pics() {
-    let modelDataAll = await loadModelData();
-    let modelData = modelDataAll.filter(x => x.modelName == currentModel.metadata.modelName);
-
-    const element = modelData.filter(el => el.step == index)[0];
-    let srcBlockName = element.type;
-    let srcConnectionName = fullName2Private(element.srcPoint);
-    ///  create new element (will be sent to doConnect)
-    let menuBlock = elementsMenu.getChildMeshes(false, node => node.name == srcBlockName)[0];
-    let newElement = menuBlock.clone(menuBlock.name);
-    ///set oriantation of the new element
-    let newRotation = rotationName2Vector(element.rotation);
-    newElement.rotation = newRotation;
-    /// create color following the data (will be sent to doConnect)
-    let newColor = colorName2Vector(element.color);
-    ///set the selected connection on model (global variable)
-    const inDatasDestBlock = element.destBlock;
-    const inDatasDestPoint = element.destPoint;
-    let s = destSphereByOldData(inDatasDestBlock, inDatasDestPoint);
-    //console.log("inDatasDestBlock: " + inDatasDestBlock);
-    //console.log("inDatasDestPoint: " + inDatasDestPoint);
-
-    setModelSelectedConnection(currentModel, s);
-
-    doConnect(newElement, newColor, srcConnectionName, false);
-}
-
-
-
-
-
-
 async function reBuildModelBut() {
     let modelDataAll = await loadModelData();
     //console.log("currentModel.metadata.modelName" + currentModel.metadata.modelName);

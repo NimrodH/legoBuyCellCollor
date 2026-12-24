@@ -19,7 +19,7 @@ There is no build step, package manager, linter or test suite: plain scripts loa
 
 - ID `666` / `667`: a test pair with a short session (6 steps instead of 44) and no forced training.
 - ID with a leading `9`: the `9` is stripped and training enforcement is off, for a participant who restarts.
-- ID `record`: builds a model and saves it as reference data (the menu gets reBuild and Save buttons). `takePics` is meant for taking the step pictures but is currently broken: it calls `rebuild4pics()`, while the function is `reBuild4pics()`, which itself uses an undefined `index`.
+- ID `record`: builds a model and saves it as reference data (the menu gets reBuild and Save buttons).
 - Groups `A`, `B`, `C` are the experiment conditions: the four models are in one, two or four "worlds" (skybox and ground color). `D` rebuilds all the models and `E` is for screenshots.
 
 To skip the enforced training by hand, set `enforceTraining` to false in `lego1.js`.

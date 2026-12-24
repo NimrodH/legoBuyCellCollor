@@ -111,19 +111,11 @@ class Messages {
                 if (id == "record") {
                     this.showModel2record();
                 } else {
-                    if (id == "takePics") {
-                        this.showModel2takePics();
-                        //currentSession.initSession();
-                    } else {
-                        this.showEditGroup();
-                    }
+                    this.showEditGroup();
                 }
                 break;
             case "model2record":
                 this.doneModel2record();
-                break;
-            case "model2takePics":
-                this.doneModel2takePics();
                 break;
             case "editGroup":
                 let group = this.doneEditGroup();
@@ -282,49 +274,6 @@ class Messages {
     }
     /////END RECORD MODE without session
 
-    showModel2takePics() {
-        this.currentScreen = "model2takePics";
-        near = createNearMenu("takePics");///for now create regular no record menu
-        /////near.isVisible = true;
-
-        this.textField.text = "שם המודל"
-
-        let inputTextArea = new BABYLON.GUI.InputText('id', "");
-        inputTextArea.height = "40px";
-        inputTextArea.color = "white";
-        inputTextArea.fontSize = 48;
-        inputTextArea.top = "-120px";
-        inputTextArea.height = "70px";
-        inputTextArea.width = "200px";
-        this.advancedTexture.addControl(inputTextArea);
-
-        const keyboard = new BABYLON.GUI.VirtualKeyboard("vkb");
-        keyboard.addKeysRow(["man", "car", "dog", "chair", "\u2190"]);
-        keyboard.connect(inputTextArea);
-        keyboard.top = "-10px";
-        keyboard.scaleY = 2;
-        keyboard.scaleX = 2;
-        //keyboard.left = "10px";
-        this.advancedTexture.addControl(keyboard);
-
-    }
-
-    doneModel2takePics() {
-        this.currentScreen = "end";
-        let idInputfield = this.advancedTexture.getControlByName("id");
-        let theId = idInputfield.text;
-
-        currentModel = createModel(theId, " ", -5, 0, 0);//-3
-        rebuild4pics();
-        currentModel.metadata.labelObj.hide();
-        this.advancedTexture.removeControl(idInputfield);
-        idInputfield.dispose();
-        let idKeyboard = this.advancedTexture.getControlByName("vkb");
-        this.advancedTexture.removeControl(idKeyboard);
-        idKeyboard.dispose();
-        return theId;
-    }
-    /////END TAKEPICS MODE without session
     showEditGroup() {
         this.currentScreen = "editGroup";
         this.textField.text = "יש להזין את אות הקבוצה שקיבלת ממנהלת הניסוי" + "\n" + "בסיום לחצ/י המשך"
