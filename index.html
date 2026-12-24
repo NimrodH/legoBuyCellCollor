@@ -22,6 +22,7 @@
     <script src="https://cdn.babylonjs.com/v9.38.1/gui/babylon.gui.min.js"></script>
     <script src="https://cdn.babylonjs.com/v9.38.1/inspector/babylon.inspector.bundle.js"></script>
 
+    <script src="phrases.js"></script>
     <script src="lego1.js"></script>
     <script src="students.js"></script>
     <script src="messages.js"></script>
@@ -129,7 +130,7 @@
                 switch (status) {
                     case "missing":
                         console.log('onmessage: Received missing from WebSocket Server');
-                        messageBox.textField.text = "onmessage: ERROR - other user is not connected";
+                        messageBox.textField.text = phrase("pairNotConnected");
                         break;
                     case "continue":
                         console.log('onmessage: Received continue from WebSocket Server');
@@ -263,7 +264,7 @@
             elementsMenu.position.x = menuX;
             elementsMenu.position.y = elementsMenuY;///position of center of B1X3 TODO:we need to replace it with virtual mesh
             elementsMenu.metadata = {
-                labelObj: new FbMessages("תפריט אבני בניין", 1, 1, 0)
+                labelObj: new FbMessages(phrase("blocksMenu"), 1, 1, 0)
             }
 
 

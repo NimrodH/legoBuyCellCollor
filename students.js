@@ -304,7 +304,7 @@ class Session {
         currentModel = getModel(modelLabel);///connectedStage = 0
         currentWorld = this.worldByModel[modelLabel];
         setWorld(currentWorld);///TODO:in setWorld show only relevent models follwing session.worldByModel
-        let msg = "Please do step 1 in Model " + currentModel.metadata.modelTitle + ", following the above picture";
+        let msg = phrase("stepFirst", { model: currentModel.metadata.modelTitle });
         let mName = currentModel.metadata.modelName;
         let pic = "textures/" + mName + "1.JPG";
         //console.log("pic: " + pic);
@@ -336,7 +336,7 @@ class Session {
                 //console.log("timer stopped from nextStage" + timeToShow)
                 this.timeOfpart1 = this.timer.secToTimeString(timeToShow);///was wrong currTime
                 this.updatePartTime(this.timeOfpart1, "1");
-                this.doFbMessage("סיימת את השלב הראשון. התבונן/י במסך הירוק מאחוריך להוראות");
+                this.doFbMessage(phrase("endOfPart1"));
                 ///messageBox.showExamA();///when he will click there "next" we will call initExamA
                 messageBox.showPart2_1();///for couple stoped after 22 stones and we will continue whit next 22 instead of exam
                 elementsMenu.isVisible = false;
@@ -344,7 +344,7 @@ class Session {
                 break;
             case "examA":
                 this.timer.stopTimer();
-                this.doFbMessage("סיימת את שלב הרצה 1 מתוך 2. התבונן/י במסך הירוק מאחוריך להוראות");
+                this.doFbMessage(phrase("endOfExamA"));
                 messageBox.showExamB();///when he will click there "next" we will call initExamB
                 break;
             case "examB":
@@ -353,7 +353,7 @@ class Session {
                 let timeOfpart2 = this.timer.secToTimeString(timeToShow);
                 this.updatePartTime(timeOfpart2, "2")
 
-                this.doFbMessage("סיימת את הניסוי. התבונן/י במסך הירוק מאחוריך לפרידה");
+                this.doFbMessage(phrase("endOfExperiment"));
                 messageBox.showLastScreen();
                 allButtonsIsVisible(false);
                 
@@ -454,7 +454,7 @@ class Session {
         //console.log("dataLine: ");
         //console.log(dataLine);
         if (!dataLine) {
-            this.doFbMessage("no more steps");
+            this.doFbMessage(phrase("noMoreSteps"));
             console.log("missing line. no more steps?");
             return
         }
@@ -548,7 +548,7 @@ class Session {
         } else {///wrong move
             //this.fb.dispose()
             //this.fb = new FbMessages((step + 1) + " מהלך שגוי. הורד את האבן [<<] ונסה שוב")
-            let msg = (step + 1) + " מהלך שגוי. הורד את האבן [<<] ונסה שוב";
+            let msg = phrase("stepWrong", { step: step + 1 });
             let mName = currentModel.metadata.modelName;
             this.doFbMessage(msg, "textures/" + mName + step + ".JPG");
             let modelMx = currentModel.metadata.modelTitle;
@@ -570,7 +570,7 @@ class Session {
         }
         if (this.modelInConnectedStage[this.connectedStage] == currentModel.metadata.modelTitle) {
             //this.doFbMessage(currentModel.metadata.modelTitle + ":במודל זה " + (step + 1) + " יפה מאד. המשך לשלב");
-            let msg = "Very good. Please do next step " + (step + 1) + " in this Model (" + currentModel.metadata.modelTitle + ")";
+            let msg = phrase("stepNextSameModel", { step: step + 1, model: currentModel.metadata.modelTitle });
             mName = currentModel.metadata.modelName;
             this.doFbMessage(msg, "textures/" + mName + (step + 1) + ".JPG");
         } else {
@@ -583,7 +583,7 @@ class Session {
             step = currentModel.metadata.numOfBlocks;
             //this.doFbMessage(nextModelLabel + ":במודל  " + (step + 1) + " יפה מאד. בצע שלב");
 
-            let msg = "Very good. Please do step " + (step + 1) + " in Model " + nextModelLabel + " (located in other place)"
+            let msg = phrase("stepNextOtherModel", { step: step + 1, model: nextModelLabel });
             mName = currentModel.metadata.modelName;
             this.doFbMessage(msg, "textures/" + mName + (step + 1) + ".JPG");
         }
@@ -614,14 +614,14 @@ class Session {
         let step;
         if (this.modelInConnectedStage[this.connectedStage] == currentModel.metadata.modelTitle) {
             step = currentModel.metadata.numOfBlocks;
-            msg = "Please do again step " + (step + 1) + " in this Model (" + currentModel.metadata.modelTitle + ")";
+            msg = phrase("stepAgainSameModel", { step: step + 1, model: currentModel.metadata.modelTitle });
             mName = currentModel.metadata.modelName;
         } else {
             let nextModelLabel = this.modelInConnectedStage[this.connectedStage];
             let nextModel = getModel(nextModelLabel);
             step = nextModel.metadata.numOfBlocks;
             mName = nextModel.metadata.modelName;
-            msg = "Please do again step " + (step + 1) + " in Model (" + nextModel.metadata.modelTitle + ")";
+            msg = phrase("stepAgainOtherModel", { step: step + 1, model: nextModel.metadata.modelTitle });
         }
         this.doFbMessage(msg, "textures/" + mName + (step + 1) + ".JPG");
         let addButton = (near.children).filter(b => b.name == "connect")[0];

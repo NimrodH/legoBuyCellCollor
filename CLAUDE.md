@@ -15,6 +15,10 @@ There is no build step, package manager, linter or test suite: plain scripts loa
 - Production is GitHub Pages, served from the root of `master`: a push to `master` deploys the client.
 - The server code is not in this repo: it lives only in AWS (Lambda, `us-east-1`). Read and change it there with the AWS MCP tools. A Lambda change is live at once, with no git history to go back to, so keep a copy of the current code before replacing it.
 
+### Language
+
+The URL parameter `lang` sets the UI language: `/?lang=English`, `/?lang=Hebrew` or `/?lang=German` (not case sensitive). Without it, or with an unknown value, the UI is in Hebrew.
+
 ### Special inputs on the ID and group screens
 
 - ID `666` / `667`: a test pair with a short session (6 steps instead of 44) and no forced training.
@@ -26,9 +30,10 @@ To skip the enforced training by hand, set `enforceTraining` to false in `lego1.
 
 ## Architecture
 
-The scripts share one global scope, with no modules. `lego1.js`, `students.js` and `messages.js` load in the page head, before the inline script in `index.html`, so they may use its globals (`camera`, `ground`, `near`, `socket`, `messageBox`, the menu constants) only inside functions that run later.
+The scripts share one global scope, with no modules. `phrases.js` loads first and depends on no other script. `lego1.js`, `students.js` and `messages.js` load in the page head, before the inline script in `index.html`, so they may use its globals (`camera`, `ground`, `near`, `socket`, `messageBox`, the menu constants) only inside functions that run later.
 
 - `index.html`: the WebSocket (connect, ping, reconnect, incoming messages), REST helpers `getData`/`postData`, and scene creation.
+- `phrases.js`: all the participant-facing texts in the three languages (`PHRASES`), the selected language (`uiLanguage`) and `phrase(key, values)`, which returns the text to show.
 - `lego1.js`: blocks, models, connecting and deleting, the button panel (`near`), worlds, and recording/rebuilding models.
 - `students.js`: `Session` (`currentSession`), the experiment logic: pairing, step order, checking each step, timing and reporting.
 - `messages.js`: `Messages` (`messageBox`), the green instruction screen behind the participant and its screen state machine; also `FbMessages` (floating text line with an optional picture) and `Timer`.
@@ -69,4 +74,5 @@ An even ID starts with auto color (`startAutoColor` "YES", the seller) and is pa
 - Rotations are the opposite: always take them from `rotationName2Vector()`, which returns a clone, because Babylon changes a mesh's rotation in place. Compare with `rotationVector2Name()`, never by Euler values.
 - The flip functions are named differently from the rotation they set: `flipX` sets "Y", `flipY` sets "Z", `flipZ` sets "X". The reference data uses the rotation names.
 - Babylon.js is pinned to one version in all the CDN links of `index.html`; change them together, then recheck the rotation logic.
-- Participant-facing text is mostly Hebrew, with line breaks placed by hand to fit the screen.
+- Never write participant-facing text in the code: add it to `PHRASES` in all three languages and show it with `phrase()`. Line breaks are placed by hand to fit the screen (see the notes at the top of `phrases.js`).
+- Button names, colors, model names and action names are identifiers that are used in the logic and saved in the database: translate only the title of a button, never its name.
