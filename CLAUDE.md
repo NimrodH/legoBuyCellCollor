@@ -13,7 +13,7 @@ There is no build step, package manager, linter or test suite: plain scripts loa
 - Run locally: `.vscode/launch.json` opens `index.html` in Chrome from disk, or serve the folder with `python -m http.server 8000` and open `http://localhost:8000/`.
 - **Local runs use the live AWS backend.** The page opens the production WebSocket on load, and a session writes to the real DynamoDB tables. Test with IDs `666` and `667`.
 - Production is GitHub Pages, served from the root of `master`: a push to `master` deploys the client.
-- The files in `server's lambdas/` are copies of AWS Lambda code. Nothing in the repo deploys them; that is done separately in AWS.
+- The server code is not in this repo: it lives only in AWS (Lambda, `us-east-1`). Read and change it there with the AWS MCP tools. A Lambda change is live at once, with no git history to go back to, so keep a copy of the current code before replacing it.
 
 ### Special inputs on the ID and group screens
 
@@ -54,10 +54,10 @@ An even ID starts with auto color (`startAutoColor` "YES", the seller) and is pa
 
 ### Backend
 
-- WebSocket actions sent by the client: `initUser`, `offerSeconds`, `updateTime`, `ping`, `updateUserConnectionInfo`. Replies are dispatched on `ansStatus` in `index.html`.
-- REST: `/model` reads and writes the reference models (table `lego_recordModel`), `/users` logs the actions (table `lego_users`).
-- The participants' table `lego_couples` has the key `ID` + `startAutoColor`. It is **shared with other programs** ("auto color" and "ogen"). `lego_initUser_buySell.py` is this app's own `initUser`; it must never overwrite records without a `connectionId`, which belong to those programs. `init_user.mjs` is the older version.
-- `lego_send_message` exists as both `.mjs` and `.py`, and they behave differently (the `.py` sends the result only to the caller, not to the pair). Check which one is deployed before changing either.
+- WebSocket API `lego_Couples` (`8j2tm9v9f1`, stage `production`). Client actions and their Lambdas: `initUser` (`lego_initUser_buySell`), `offerSeconds` (`lego_send_message`), `updateTime` (`lego_update_time`), `ping` (`lego_ping`), `updateUserConnectionInfo` (`lego_reConnect`). Route changes need a new deployment to the stage. Replies are dispatched on `ansStatus` in `index.html`.
+- REST API `logorest` (`9ewp86ps3e`, stage `development`): `/model` reads (`lego_api2db`) and writes (`lego_recordModel`) the reference models in table `lego_recordModel`; `/users` (`lego_users_data`) logs the actions in table `lego_users`.
+- The participants' table `lego_couples` has the key `ID` + `startAutoColor`. It is **shared with other programs** ("auto color" and "ogen"). `lego_initUser_buySell` is this app's own `initUser`; it must never overwrite records without a `connectionId`, which belong to those programs. The Lambda named `initUser` is the shared one that the other programs use: do not change it for this app.
+- `lego_send_message` saves the offer first. For the first participant to answer it then fails with `Exception Error: 'secondsOffered'` in the log (the pair has no offer yet), which is the normal wait. The second offer sends `continue` to both.
 
 ## Pitfalls
 
