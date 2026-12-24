@@ -33,26 +33,32 @@ const colorsObj = [
 var scene = window.scene;
 var connectionInProcess = false;
 /////var near;
+///compare orientations and not the x,y,z values: the same orientation can be written with different values
+///(from Babylon 9.38.0 setParent turns rotationX into (1.57, PI, PI))
 function rotationVector2Name(vector) {
-    if (vector.y > 0) { return "Y" };
-    if (vector.z > 0) { return "Z" };
-    if (vector.x > 0) { return "X" };
-    return "X";
+    const orientation = BABYLON.Quaternion.FromEulerVector(vector);
+    function isSameAs(rotation) {
+        return Math.abs(BABYLON.Quaternion.Dot(orientation, BABYLON.Quaternion.FromEulerVector(rotation))) > 0.99;
+    }
+    if (isSameAs(rotationY)) { return "Y" };
+    if (isSameAs(rotationZ)) { return "Z" };
+    return "X";///also for block that was not rotated
 }
 
+///return a copy, because Babylon changes the rotation vector of a mesh in place (in setParent)
 function rotationName2Vector(theName) {
     switch (theName) {
         case "X":
-            return rotationX
+            return rotationX.clone();
             break;
         case "Y":
-            return rotationY
+            return rotationY.clone();
             break;
         case "Z":
-            return rotationZ
+            return rotationZ.clone();
             break;
         default:
-            return rotationO
+            return rotationO.clone();
             break;
     }
 }
@@ -713,7 +719,7 @@ function flipModel() {
 ///rotate the selected block
 function flipZ() {
     if (selectedConnection) {
-        selectedConnection.parent.rotation = rotationX;
+        selectedConnection.parent.rotation = rotationName2Vector("X");
         selectedConnection.parent.position.y = menuY - elementsMenuY;
         const reportClickEvent = new CustomEvent("reportClick", {detail: { action: "flip", details:"Z", newElement: selectedConnection.parent }});
         dispatchEvent(reportClickEvent);
@@ -726,7 +732,7 @@ function flipZ() {
 }
 function flipX() {
     if (selectedConnection) {
-        selectedConnection.parent.rotation = rotationY;
+        selectedConnection.parent.rotation = rotationName2Vector("Y");
         selectedConnection.parent.position.y = menuY - elementsMenuY;
         const reportClickEvent = new CustomEvent("reportClick", {detail: { action: "flip", details:"X", newElement: selectedConnection.parent }});
         dispatchEvent(reportClickEvent);
@@ -739,7 +745,7 @@ function flipX() {
 }
 function flipY() {
     if (selectedConnection) {
-        selectedConnection.parent.rotation = rotationZ;
+        selectedConnection.parent.rotation = rotationName2Vector("Z");
         setOnGround(selectedConnection.parent, scaleFactor);
         const reportClickEvent = new CustomEvent("reportClick", {detail: { action: "flip", details:"Y", newElement: selectedConnection.parent }});
         dispatchEvent(reportClickEvent);
@@ -888,7 +894,7 @@ function meshWheel(scene, wheelWidth) {
     const myMaterial = new BABYLON.StandardMaterial("myMaterial", scene);
     myMaterial.diffuseColor = baseColor;//new BABYLON.Color3(0.54, 0.13, 0.54);
     wheel.material = myMaterial;
-    wheel.rotation = rotationX;
+    wheel.rotation = rotationName2Vector("X");
     addMeshContactSphere(wheel, 0);
     wheel.position.y = 1;
     return wheel;
