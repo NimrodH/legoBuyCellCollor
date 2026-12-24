@@ -13,7 +13,7 @@ There is no build step, package manager, linter or test suite: plain scripts loa
 - Run locally: `.vscode/launch.json` opens `index.html` in Chrome from disk, or serve the folder with `python -m http.server 8000` and open `http://localhost:8000/`.
 - **Local runs use the live AWS backend.** The page opens the production WebSocket on load, and a session writes to the real DynamoDB tables. Test with IDs `666` and `667`.
 - Production is GitHub Pages, served from the root of `master`: a push to `master` deploys the client.
-- The server code is not in this repo: it lives only in AWS (Lambda, `us-east-1`). Read and change it there with the AWS MCP tools. A Lambda change is live at once, with no git history to go back to, so keep a copy of the current code before replacing it.
+- `server_backup/` holds copies of the server code (Lambda, `us-east-1`), as it ran on 2026-12-24. Pushing does not deploy it: change the code in AWS with the AWS MCP tools. A Lambda change is live at once, so check that the copy here is current before replacing the code, and update it after the change.
 
 ### Language
 
