@@ -48,6 +48,10 @@ User actions are sent as a `reportClick` window event. `Session` listens to it t
 
 A model is a one-stud base block (`blockNum` 0) whose child meshes are the added blocks; each block's child spheres are its connection points (`p0`, `p-0.5`, and so on). State is kept in `mesh.metadata`: `modelName` (`car`, `chair`, `dog`, `man`: the database key and picture prefix) is not the same as `modelTitle` (`M1`-`M4`: the label used by `getModel()` and the step list). Step pictures are `textures/<modelName><step>.JPG`; the file-name case matters on GitHub Pages.
 
+### Experiment ID
+
+The ID screen also has an optional Experiment ID. `Session.userId` is the database ID: `<experimentId>_<number>`, or only the number when there is no experiment ID; `myPairId` and `pairName` get the same prefix. Use `Session.userNumber` (the number alone) for logic on the ID itself, such as `666`/`667`. `experimentId` is also sent on its own with `initUser` and with each logged action.
+
 ### Pairing and the deal
 
 An even ID starts with auto color (`startAutoColor` "YES", the seller) and is paired with ID + 1, the buyer. A deal is made when the seller asks for no more minutes than the buyer offers. The offer fields are named `secondsOffered` but hold minutes.

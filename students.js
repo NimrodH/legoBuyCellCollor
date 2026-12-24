@@ -2,7 +2,7 @@
 let currentSession = null;///will be created in messages
 let allowReport = false;
 
-async function saveUserAction(actionType, ActionDetails, actionId, block, model, step, time, user, group, part) {
+async function saveUserAction(actionType, ActionDetails, actionId, block, model, step, time, user, group, part, experimentId) {
     if (!allowReport) {
         return;
     }
@@ -16,7 +16,8 @@ async function saveUserAction(actionType, ActionDetails, actionId, block, model,
         'step': step,
         'time': time,
         'user': user + part,
-        'part': part
+        'part': part,
+        'experimentId': experimentId
     }
     var result = await postData(usersURL, bodyData);
     //console.log("saveUserAction: "+ actionType);
@@ -25,14 +26,16 @@ async function saveUserAction(actionType, ActionDetails, actionId, block, model,
 
 
 class Session {
-    userId;
+    userId;///the ID in the database: experimentId_userNumber, or only userNumber when there is no experiment ID
+    userNumber;///the ID the participant typed (without a leading 9)
+    experimentId;///empty string when not given
     myPairId;
     actionId = 0;/// running number for any action (click) the user done - to be used on the database table
     connectedStage = 0;///the order number of true conection action (no matter which model) in the session
     group;///each group handle differant no. of models when training
     startAutoColor; ///we set it here in the constructor (even id number will start with auto)
     currAutoColor; ///init as startAutoColor but can be changed if deal done 
-    pairName;///will be in format (830_831) the first user ID _ and one number above it (that must be the other user in the pair)
+    pairName;///will be in format (830_831), or (5_830_831) in experiment 5: the first user ID _ and one number above it (that must be the other user in the pair)
     currentModelInArray = 0;///index in array of shown model
     fb;///one line message to the larner. usage: //this.fb = new FbMessages("בוקר אביבי ושמח");
     trainingModelData;///array item per line. each line is object with the following props:
@@ -56,14 +59,18 @@ class Session {
     step
     */
 
-    constructor(id) {
+    constructor(id, experimentId = "") {
         const firstChar = id.charAt(0);
         if (firstChar == "9") { 
             id = id.slice(1);
             reRunningSession = true;
             enforceTraining = false;
         }
-        this.userId = id;
+        this.userNumber = id;
+        this.experimentId = experimentId;
+        ///the same user number in two experiments must not share records
+        const idPrefix = experimentId ? experimentId + "_" : "";
+        this.userId = idPrefix + id;
         var number;
         var pairStart;
         var pairEnd;
@@ -78,18 +85,18 @@ class Session {
             pairEnd = (number + 1).toString();
             pairStart = id;
             this.startAutoColor = "YES";
-            this.myPairId = pairEnd;
+            this.myPairId = idPrefix + pairEnd;
         } else {
             pairStart = (number - 1).toString();
             pairEnd = id;
             this.startAutoColor = "NO";
-            this.myPairId = pairStart;
+            this.myPairId = idPrefix + pairStart;
         }
-        if((this.userId == "666") || (this.userId == "667")) {
+        if((this.userNumber == "666") || (this.userNumber == "667")) {
             enforceTraining = false;
         }
         this.currAutoColor = this.startAutoColor;
-        this.pairName = pairStart + "_" + pairEnd;
+        this.pairName = idPrefix + pairStart + "_" + pairEnd;
         addEventListener("reportClick", this.handleReportClick.bind(this));
     }
 
@@ -99,7 +106,7 @@ class Session {
         if (this.part !== "learning" && currentModel) {
             let modelMx = currentModel.metadata.modelTitle;
             if (e.detail.action != "connect") { ///connect handle seperatly in 
-                saveUserAction(e.detail.action, e.detail.details, this.actionId++, e.detail.newElement.name, modelMx, currentModel.metadata.numOfBlocks + 1, Date.now(), this.userId, this.group, this.part)
+                saveUserAction(e.detail.action, e.detail.details, this.actionId++, e.detail.newElement.name, modelMx, currentModel.metadata.numOfBlocks + 1, Date.now(), this.userId, this.group, this.part, this.experimentId)
             }
         }
         // Handle the event
@@ -117,7 +124,7 @@ class Session {
         ///we use it when comparing its selection in reportConnect
         ///the value of item i is the model name to use in overall stage i in this session
         ///the next stage number of spsific model is kept on the model
-        if (this.userId == 666 || this.userId == 667) {
+        if (this.userNumber == 666 || this.userNumber == 667) {
             this.modelInConnectedStage = ["M1", "M1", "M4", "M4", "M4", "M2"];
         } else {
             this.modelInConnectedStage = ["M1", "M1", "M4", "M4", "M4", "M2", "M2", "M2", "M2", "M3", "M3", "M3", "M2", "M2", "M2", "M2", "M4", "M4", "M4", "M4", "M1", "M1", "M1", "M3", "M3", "M3", "M1", "M1", "M1", "M4", "M4", "M4", "M4", "M2", "M2", "M2", "M3", "M3", "M3", "M1", "M1", "M1", "M3", "M3"];
@@ -182,7 +189,7 @@ class Session {
                 elementsMenu.position.x = 100;
                 //if (this.userId == "w1") {
                 //    console.log("W1!!!");
-                setWorld(this.userId);
+                setWorld(this.userNumber);
                 //}
 
                 ////N1/5
@@ -223,6 +230,7 @@ class Session {
         const initialData = {
             action: 'initUser',
             userId: this.userId,
+            experimentId: this.experimentId,
             group: this.group,
             startAutoColor: this.startAutoColor,
             pairName: this.pairName,
@@ -378,7 +386,7 @@ class Session {
         ///we will use the same this.trainingModelData because we use same models as in training
         this.part = "examA";
         let m1 = createModel("car", "M1", 5, 0, -5);
-        if (this.userId == 666 || this.userId == 667) {
+        if (this.userNumber == 666 || this.userNumber == 667) {
             this.modelInConnectedStage = ["M1", "M1"];
         } else {
             this.modelInConnectedStage = ["M1", "M1", "M1", "M1", "M1", "M1", "M1", "M1", "M1", "M1", "M1"];
@@ -394,7 +402,7 @@ class Session {
         this.part = "examB";
         let m2 = createModel("chair", "M2", -5, 0, -5);
         let m3 = createModel("dog", "M3", 5, 0, -5);
-        if (this.userId == 666 || this.userId == 667) {
+        if (this.userNumber == 666 || this.userNumber == 667) {
             this.modelInConnectedStage = ["M3", "M3"];
         } else {
             this.modelInConnectedStage = ["M3", "M3", "M3", "M2", "M2", "M2", "M2", "M3", "M3", "M3", "M2", "M2", "M2", "M2", "M3", "M3", "M3", "M3", "M3", "M2", "M2", "M2"];
@@ -410,7 +418,7 @@ class Session {
         reportClick(action, details, newElement) {
             if (currentModel) {
                 let modelMx = currentModel.metadata.modelTitle;
-                saveUserAction(action, details, this.actionId++, newElement.name, modelMx, currentModel.metadata.numOfBlocks + 1, Date.now(), this.userId, this.group, this.part)
+                saveUserAction(action, details, this.actionId++, newElement.name, modelMx, currentModel.metadata.numOfBlocks + 1, Date.now(), this.userId, this.group, this.part, this.experimentId)
             }
         }
     */
@@ -529,7 +537,7 @@ class Session {
             if (this.group == "A" || this.group == "B" || this.group == "C") {
                 //let mName;
                 let modelMx = currentModel.metadata.modelTitle;
-                saveUserAction("connect", "CORRECT", this.actionId++, typeName, modelMx, step, Date.now(), this.userId, this.group, this.part);
+                saveUserAction("connect", "CORRECT", this.actionId++, typeName, modelMx, step, Date.now(), this.userId, this.group, this.part, this.experimentId);
                 //console.log("this.connectedStage: " + this.connectedStage);
                 //console.log(this.modelInConnectedStage.length + 1);
                 this.askToDoNextBlock(step); ///moved to function
@@ -544,7 +552,7 @@ class Session {
             let mName = currentModel.metadata.modelName;
             this.doFbMessage(msg, "textures/" + mName + step + ".JPG");
             let modelMx = currentModel.metadata.modelTitle;
-            saveUserAction("connect", "WRONG: " + wrongItems.toString(), this.actionId++, typeName, modelMx, step, Date.now(), this.userId, this.group, this.part);
+            saveUserAction("connect", "WRONG: " + wrongItems.toString(), this.actionId++, typeName, modelMx, step, Date.now(), this.userId, this.group, this.part, this.experimentId);
             let addButton = (near.children).filter(b => b.name == "connect")[0];
             let delButton = (near.children).filter(b => b.name == "delete")[0];
             addButton.isVisible = false;
