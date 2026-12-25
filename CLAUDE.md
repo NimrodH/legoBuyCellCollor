@@ -23,7 +23,7 @@ The URL parameter `lang` sets the UI language: `/?lang=English`, `/?lang=Hebrew`
 
 - ID `666` / `667`: a test pair with a short session (6 steps instead of 44) and no forced training.
 - ID with a leading `9`: the `9` is stripped and training enforcement is off, for a participant who restarts.
-- ID `record`: builds a model and saves it as reference data (the menu gets reBuild and Save buttons).
+- ID `record`: builds a model and saves it as reference data (the menu gets reBuild and Save buttons). **Save is blocked in AWS** and fails without a message in the app: see "Protection" in `server_backup/README.md` to open it, and block it again afterwards.
 - Groups `A`, `B`, `C` are the experiment conditions: the four models are in one, two or four "worlds" (skybox and ground color). `D` rebuilds all the models and `E` is for screenshots.
 
 To skip the enforced training by hand, set `enforceTraining` to false in `lego1.js`.
@@ -67,6 +67,7 @@ An even ID starts with auto color (`startAutoColor` "YES", the seller) and is pa
 - REST API `logorest` (`9ewp86ps3e`, stage `development`): `/model` reads (`lego_api2db`) and writes (`lego_recordModel`) the reference models in table `lego_recordModel`; `/users` (`lego_users_data`) logs the actions in table `lego_users`.
 - The participants' table `lego_couples` has the key `ID` + `startAutoColor`. It is **shared with other programs** ("auto color" and "ogen"). `lego_initUser_buySell` is this app's own `initUser`; it must never overwrite records without a `connectionId`, which belong to those programs. The Lambda named `initUser` is the shared one that the other programs use: do not change it for this app.
 - `lego_send_message` saves the offer first. For the first participant to answer it then fails with `Exception Error: 'secondsOffered'` in the log (the pair has no offer yet), which is the normal wait. The second offer sends `continue` to both.
+- Since 2026-12-25 `POST /model` is blocked, both APIs are limited to 50 requests per second (burst 100, shared with the other LEGO programs), and the three tables have point-in-time recovery. Details and how to undo: "Protection" in `server_backup/README.md`.
 
 ## Pitfalls
 
